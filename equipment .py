@@ -3,4 +3,7 @@ class Equipment :
         self.equipment_id = equipment_id
         self.name = name 
         self.available = True
-           
+
+        def get_name(self):
+            return self.name
+
