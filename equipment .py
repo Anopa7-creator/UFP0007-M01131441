@@ -7,3 +7,6 @@ class Equipment :
         def get_name(self):
             return self.name
 
+        def get_id(self):
+            return self.equipment_id    
+
