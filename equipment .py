@@ -15,6 +15,13 @@ class Equipment :
 
         def set_available(self, status):
             self.available = status
+
+           def display_info(self):
+    print("Equipment ID:", self.equipment_id)
+    print("Name:", self.name)
+    print("Available:", self.available)
+
+
             
           
 
