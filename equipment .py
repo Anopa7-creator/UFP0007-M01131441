@@ -11,7 +11,7 @@ class Equipment :
             return self.equipment_id  
 
         def get_available(self):
-            return self.available()
+            return self.available
 
         def set_available(self, status):
             self.available = status
