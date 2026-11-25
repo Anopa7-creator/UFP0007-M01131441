@@ -8,5 +8,9 @@ class Equipment :
             return self.name
 
         def get_id(self):
-            return self.equipment_id    
+            return self.equipment_id  
+
+        def get_available(self):
+            return self.available
+          
 
