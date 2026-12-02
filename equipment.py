@@ -2,14 +2,14 @@ from datetime import datetime
 class Equipment :
     def __init__(self, equipment_id, name):
         self.__id = equipment_id
-        self._name = name
+        self.__name = name
 
         self.borrowed = False
         self.borrow_date = None
         self.available = True
 
     def get_name(self):
-        return self._name
+        return self.__name
 
     def set_name(self, new_name):
      self.__name = new_name
@@ -24,10 +24,9 @@ class Equipment :
             self.available = status
 
     def display_info(self):
-                print(f"Equipment ID: {self.id}")
-
-                print(f"Name: {self.name}")
-                print(f"Available: {self.available}")
+                print(f"Equipment ID: {self.get_id()}")
+                print(f"Name: {self.get_name()}")
+                print(f"Available: {self.get_available()}")
 
   
 
