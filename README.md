@@ -14,31 +14,30 @@ This project will keep track of lab equipment that students borrow, such as lapt
  - Return equipment.
  - Search for equipments.
   
+Equipment
+-------------------------
+Attributes:
+- __id
+- __name
+- borrowed
+- borrow_date
+- available
 
-# +---------------------------+
-|          Equipment           |
-+---------------------------+
-| -
-Attributes:            | -equipmentID
-  -equipmentName
-  -equipmentAvailability      |
-| 
 Methods:
-| -borrowEquipment()
-  -returnEquipment()
-  -displayDetails()             |
-+---------------------------+               |
-+---------------------------+
-              ^  inherit
-      +-------+--------+
-      |                |
-+---------------+  +---------------+
-| Laptop |  | Arduino kits  |
-+---------------+  +---------------+
-|  Attributes:    |  | Attributes    |
-+---------------+  +---------------+
-| + Laptops()     |  | + kitComponenets()     |
-+---------------+  +---------------+
+- __init__()
+- get_id()
+- get_name()
+- set_name()
+- get_available()
+- set_available()
+- display_info()
+-------------------------
+
+       Equipment
+        /     \
+    Laptop   ArduinoKit
+      |          |
+ display_info() display_info()
 
 # How to run the program
 
