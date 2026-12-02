@@ -1,32 +1,35 @@
+from datetime import datetime
 class Equipment :
     def __init__(self, equipment_id, name):
-        self.equipment_id = equipment_id
-        self.name = name 
+        self.__id = equipment_id
+        self._name = name
+
         self.borrowed = False
+        self.borrow_date = None
         self.available = True
 
     def get_name(self):
-        return self.name
+        return self._name
 
-        def get_id(self):
-            return self.equipment_id  
+    def set_name(self, new_name):
+     self.__name = new_name
 
-        def get_available(self):
+    def get_id(self):
+            return self.__id
+
+    def get_available(self):
             return self.available
 
-        def set_available(self, status):
+    def set_available(self, status):
             self.available = status
 
-            def display_info(self):
-                print(f"Equipment ID: {self.equipment_id}")
+    def display_info(self):
+                print(f"Equipment ID: {self.id}")
+
                 print(f"Name: {self.name}")
                 print(f"Available: {self.available}")
 
-            def get_name(self):
-                return self.name
-
-            equipment_name = laptop1.get_name()
-            print ("Equipment name:", equipment_name)
+  
 
 
 

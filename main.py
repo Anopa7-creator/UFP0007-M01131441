@@ -1,3 +1,5 @@
+import datetime
+from datetime import datetime, timedelta
 from re import search
 
 from laptop import Laptop
@@ -6,6 +8,48 @@ from arduino_kit import ArduinoKit
 laptop1 = Laptop(1, "Dell Laptop")
 arduino1 = ArduinoKit(2, "Arduino Starter Kit")
 equipment_list = [laptop1, arduino1]
+
+
+def save_equipment():
+    file = open("equipment_data.txt", "w")
+
+    for equipment in equipment_list:
+        if equipment.borrow_date != None:
+            borrow_date = equipment.borrow_date.isoformat()
+        else:
+            borrow_date = ""
+
+        file.write(str(equipment.get_id()) + "," + equipment.get_name() + "," + str(equipment.borrowed) + "," + borrow_date + "\n")
+
+    file.close()
+
+def load_equipment():
+    equipment_list.clear()
+    file = open("equipment_data.txt", "r")
+
+    for line in file:
+        data = line.strip().split(",")
+
+        equipment_id = int(data[0])
+        name = data[1]
+        borrowed = data[2]
+
+        if name.lower().find("laptop") != -1:
+            equipment = Laptop(equipment_id, name)  
+        else:
+            equipment = ArduinoKit(equipment_id, name)
+        equipment.borrowed = borrowed == "True"
+
+        if len(data) > 3 and data[3] != "":
+            equipment.borrow_date = datetime.fromisoformat(data[3]) 
+        equipment_list.append(equipment)
+
+       
+    file.close()
+
+
+    
+
 def find_equipment(search_name):
     for equipment in equipment_list:
         if equipment.get_name().lower() == search_name.lower():
@@ -23,16 +67,20 @@ def view_equipment():
 def update_equipment(equipment_id, new_name):
     for equipment in equipment_list:
         if equipment.get_id() == equipment_id:
-            equipment.name = new_name
+            equipment.set_name(new_name)
+            save_equipment()
             print("Equipment updated successfully.")
             return
     print("Equipment not found.")
 
 def borrow_equipment(equipment_id):
     for equipment in equipment_list:
-         if equipment.id == equipment_id:
-            if equipment.borrowed == False:
-                equipment.borrowed = True
+         if equipment.get_id() == equipment_id:
+            if equipment.get_available() == True:
+                equipment.set_available(False)
+                if equipment.get_available() == False:
+                 equipment.borrow_date = datetime.now() - timedelta(days=8)
+                save_equipment()
                 print("Equipment borrowed successfully.")
             else:
                 print("Equipment is already borrowed.")
@@ -41,14 +89,35 @@ def borrow_equipment(equipment_id):
 
 def return_equipment(equipment_id):
     for equipment in equipment_list:
-      if equipment.id == equipment_id:
-        if equipment.borrowed == True:
-            equipment.borrowed = False
+      if equipment.get_id() == equipment_id:
+        if equipment.get_available() == False:
+            equipment.set_available(True)
+            save_equipment()
             print("Equipment returned successfully.")
         else:
             print("Equipment is not borrowed.")
         return
 print("Equipment not found.")
+
+def check_overdue():
+    for equipment in equipment_list:
+        print("Equipment:", equipment.get_name())
+        print("Borrowed:", equipment.borrowed)
+        print("Borrow date:", equipment.borrow_date)
+
+        if equipment.borrowed == True and equipment.borrow_date != None:
+            days_borrowed = (datetime.now() - equipment.borrow_date).days
+            print("Days borrowed:", days_borrowed)
+
+            if days_borrowed > 7:
+                print(equipment.get_name(), "is overdue.")
+
+def check_overdue():
+    for equipment in equipment_list:
+        if equipment.borrowed == True and equipment.borrow_date != None:
+            days_borrowed = (datetime.now() - equipment.borrow_date).days
+            if days_borrowed > 7:
+                print(equipment.get_name(), "is overdue.")
 
 def show_menu():
         print("\n---LAB EQUIPMENT LOANS---")
@@ -58,11 +127,14 @@ def show_menu():
         print("4. Update Equipment")
         print("5. Borrow Equipment")
         print("6. Return Equipment")
-        print("7. Exit")
+        print("7. Check Overdue Equipment")
+        print("8. Exit")
+    
+load_equipment()
 
 while True:
     show_menu()
-    choice = input("Enter your choice (1-7): ")
+    choice = input("Enter your choice (1-8): ")
 
     if choice == "1":
         view_equipment()
@@ -127,7 +199,12 @@ while True:
             return_equipment(equipment_id)
         except ValueError:
             print("Please enter a valid number.")
+
+            
     elif choice == "7":
+             check_overdue()
+        
+    elif choice == "8":
         print("Exiting the program.")
         break
     else:
