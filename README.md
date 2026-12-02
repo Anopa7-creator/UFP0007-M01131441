@@ -39,3 +39,11 @@ Methods:
 +---------------+  +---------------+
 | + Laptops()     |  | + kitComponenets()     |
 +---------------+  +---------------+
+
+# How to run the program
+
+Step 1: Clone the GitHub repository.
+Step 2: Open the folder in VS Code.
+Step 3:Open the terminal in the folder
+Step 4:Run python main.py.
+Step 5:Follow the menu displayed on the screen. 
