@@ -1,6 +1,7 @@
 import datetime
 from datetime import datetime, timedelta
 from re import search
+import csv
 
 from laptop import Laptop
 from arduino_kit import ArduinoKit
@@ -9,9 +10,9 @@ laptop1 = Laptop(1, "Dell Laptop")
 arduino1 = ArduinoKit(2, "Arduino Starter Kit")
 equipment_list = [laptop1, arduino1]
 
-
 def save_equipment():
-    file = open("equipment_data.txt", "w")
+    file = open("equipment_data.csv", "w", newline="")
+    writer = csv.writer(file)
 
     for equipment in equipment_list:
         if equipment.borrow_date != None:
@@ -19,33 +20,47 @@ def save_equipment():
         else:
             borrow_date = ""
 
-        file.write(str(equipment.get_id()) + "," + equipment.get_name() + "," + str(equipment.borrowed) + "," + borrow_date + "\n")
+        writer.writerow([
+            equipment.get_id(),
+            equipment.get_name(),
+            equipment.borrowed,
+            borrow_date
+        ])
+        file.close()
 
-    file.close()
 
 def load_equipment():
     equipment_list.clear()
-    file = open("equipment_data.txt", "r")
 
-    for line in file:
-        data = line.strip().split(",")
+    try:
+        file = open("equipment_data.csv", "r")
+        reader = csv.reader(file)
 
-        equipment_id = int(data[0])
-        name = data[1]
-        borrowed = data[2]
+        for data in reader:
+            if len(data) < 3:
+                continue
 
-        if name.lower().find("laptop") != -1:
-            equipment = Laptop(equipment_id, name)  
-        else:
-            equipment = ArduinoKit(equipment_id, name)
-        equipment.borrowed = borrowed == "True"
+            equipment_id = int(data[0])
+            name = data[1]
+            borrowed = data[2]
 
-        if len(data) > 3 and data[3] != "":
-            equipment.borrow_date = datetime.fromisoformat(data[3]) 
-        equipment_list.append(equipment)
+            if "laptop" in name.lower():
+                equipment = Laptop(equipment_id, name)
+            else:
+                equipment = ArduinoKit(equipment_id, name)
 
-       
-    file.close()
+            equipment.borrowed = borrowed == "True"
+            equipment.set_available(not equipment.borrowed)
+
+            if len(data) > 3 and data[3] != "":
+                equipment.borrow_date = datetime.fromisoformat(data[3])
+
+            equipment_list.append(equipment)
+
+        file.close()
+
+    except FileNotFoundError:
+        print("Equipment file not found.")
 
 
     
@@ -78,8 +93,10 @@ def borrow_equipment(equipment_id):
          if equipment.get_id() == equipment_id:
             if equipment.get_available() == True:
                 equipment.set_available(False)
+                equipment.borrowed = True
+                print(equipment.borrowed)
                 if equipment.get_available() == False:
-                 equipment.borrow_date = datetime.now() - timedelta(days=8)
+                    equipment.borrow_date = datetime.now()
                 save_equipment()
                 print("Equipment borrowed successfully.")
             else:
@@ -90,14 +107,16 @@ def borrow_equipment(equipment_id):
 def return_equipment(equipment_id):
     for equipment in equipment_list:
       if equipment.get_id() == equipment_id:
-        if equipment.get_available() == False:
+         if equipment.get_available() == False:
             equipment.set_available(True)
+            equipment.borrowed = False
+            equipment.borrow_date = None
             save_equipment()
             print("Equipment returned successfully.")
-        else:
+         else:
             print("Equipment is not borrowed.")
-        return
-print("Equipment not found.")
+            return
+    print("Equipment not found.")
 
 def check_overdue():
     for equipment in equipment_list:

@@ -13,17 +13,17 @@ This project will keep track of lab equipment that students borrow, such as lapt
  - Borrow equipment.
  - Return equipment.
  - Search for equipments.
-  
-Equipment
--------------------------
-Attributes:
+
+  Equipment  // (Parent class)
+-----------------
+Attributes: // (Information the program stores about an equipment item .)
 - __id
 - __name
 - borrowed
 - borrow_date
 - available
 
-Methods:
+Methods: // (actions the class can perform.)
 - __init__()
 - get_id()
 - get_name()
@@ -35,7 +35,7 @@ Methods:
 
        Equipment
         /     \
-    Laptop   ArduinoKit
+    Laptop   ArduinoKit // (the two child classes.)
       |          |
  display_info() display_info()
 
