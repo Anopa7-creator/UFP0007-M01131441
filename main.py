@@ -10,7 +10,8 @@ laptop1 = Laptop(1, "Dell Laptop")
 arduino1 = ArduinoKit(2, "Arduino Starter Kit")
 equipment_list = [laptop1, arduino1]
 
-def save_equipment():
+# Saves equipment information into the CSV file 
+def save_equipment(): 
     file = open("equipment_data.csv", "w", newline="")
     writer = csv.writer(file)
 
@@ -26,11 +27,11 @@ def save_equipment():
             equipment.borrowed,
             borrow_date
         ])
-        file.close()
 
-
+    file.close()
+# Loads saved equipment information when the program starts.
 def load_equipment():
-    equipment_list.clear()
+    loaded_equipment = []
 
     try:
         file = open("equipment_data.csv", "r")
@@ -55,22 +56,30 @@ def load_equipment():
             if len(data) > 3 and data[3] != "":
                 equipment.borrow_date = datetime.fromisoformat(data[3])
 
-            equipment_list.append(equipment)
+            loaded_equipment.append(equipment)
 
         file.close()
 
+        if len(loaded_equipment) > 0:
+            equipment_list.clear()
+
+            for equipment in loaded_equipment:
+                equipment_list.append(equipment)
+
     except FileNotFoundError:
-        print("Equipment file not found.")
+        print("Equipment file not found. Using default equipment.")
+
+
 
 
     
-
+# Searches for equipment using its name
 def find_equipment(search_name):
     for equipment in equipment_list:
         if equipment.get_name().lower() == search_name.lower():
             return equipment
 
-
+# Displays the list of available equipment
 def view_equipment():
     print("\n--- Equipment List ---")
     if len(equipment_list) == 0:
@@ -79,6 +88,7 @@ def view_equipment():
         for equipment in equipment_list:
             print(equipment.get_name())
 
+# Updates the name of existing equipment 
 def update_equipment(equipment_id, new_name):
     for equipment in equipment_list:
         if equipment.get_id() == equipment_id:
@@ -88,6 +98,7 @@ def update_equipment(equipment_id, new_name):
             return
     print("Equipment not found.")
 
+# Allows users to borrow equipment 
 def borrow_equipment(equipment_id):
     for equipment in equipment_list:
          if equipment.get_id() == equipment_id:
@@ -104,6 +115,7 @@ def borrow_equipment(equipment_id):
             return
     print("Equipment not found.")
 
+# Allows users to return borrowed equipment
 def return_equipment(equipment_id):
     for equipment in equipment_list:
       if equipment.get_id() == equipment_id:
@@ -118,6 +130,7 @@ def return_equipment(equipment_id):
             return
     print("Equipment not found.")
 
+# Checks for overdue equipment and displays the overdue status
 def check_overdue():
     for equipment in equipment_list:
         print("Equipment:", equipment.get_name())
@@ -138,6 +151,7 @@ def check_overdue():
             if days_borrowed > 7:
                 print(equipment.get_name(), "is overdue.")
 
+# Displays the main menu for the equipment loan system
 def show_menu():
         print("\n---LAB EQUIPMENT LOANS---")
         print("1. View Equipment")
@@ -148,7 +162,8 @@ def show_menu():
         print("6. Return Equipment")
         print("7. Check Overdue Equipment")
         print("8. Exit")
-    
+
+    # Loads equipment before displaying the menu
 load_equipment()
 
 while True:
@@ -184,11 +199,13 @@ while True:
             if new_equipment_type.lower() == "laptop":
                 new_equipment = Laptop(new_equipment_id, new_equipment_name)
                 equipment_list.append(new_equipment)
+                save_equipment()
                 print("Laptop added successfully.")
 
             elif new_equipment_type.lower() == "arduinokit":
                 new_equipment = ArduinoKit(new_equipment_id, new_equipment_name)
                 equipment_list.append(new_equipment)
+                save_equipment()
                 print("Arduino Kit added successfully.")
 
             else:
